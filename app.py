@@ -1,322 +1,214 @@
-from flask import Flask, render_template_string, request, session, redirect, url_for, flash
+from flask import Flask, render_template_string, request, redirect, url_for, session
 import hashlib
 
 app = Flask(__name__)
-app.secret_key = 'gta5vn_shop_2026_secure'
+app.secret_key = 'gta5_shop_2026'
 
-# Lưu tài khoản đơn giản trong bộ nhớ
-users = {}
-
+# ========== 5 TÀI KHOẢN CỦA BẠN ==========
 san_pham = [
-    # === ACC 1 ===
     {
         'id': 1,
-        'nhom': 'ACC CÓ TÀI SẢN',
-        'ten': 'GTA 5 VN - Tài khoản đầy đủ',
-        'gia': '350.000 VNĐ',
-        'mo_ta': '✅ Bản quyền GTA 5 Online\n✅ Tất cả DLC mở khóa\n✅ Tiền trong game: 150.000$\n✅ Cấp bậc: 120+\n✅ An toàn không bao đăng',
-        'hinh_anh': 'https://files.catbox.moe/x0asro.jpg',
-        'hinh_anh2': 'https://files.catbox.moe/ky9dht.jpg',
-        'hinh_anh3': 'https://files.catbox.moe/yckjmi.jpg',
-        'hinh_anh4': 'https://files.catbox.moe/tjyxgg.jpg',
-        'hinh_anh5': 'https://files.catbox.moe/7qs9ic.jpg',
-        'trang_thai': 'Còn hàng'
+        'ten': 'SV1 - LV4X | Có Flash | Còn 150k$ | Có Issi2',
+        'gia': 350000,
+        'mo_ta': '✅ Flash sẵn\n✅ Tiền trong game: 150.000$\n✅ Xe Issi2\n✅ Tên tiếng Anh\n✅ An toàn, không bảo mật email',
+        'anh_chinh': 'https://files.catbox.moe/7qs9ic.jpg',
+        'anhs': [
+            'https://files.catbox.moe/7qs9ic.jpg',
+            'https://files.catbox.moe/ky9dht.jpg',
+            'https://files.catbox.moe/yckjmi.jpg',
+            'https://files.catbox.moe/tjyxgg.jpg'
+        ]
     },
-    # === ACC 2 ===
     {
         'id': 2,
-        'nhom': 'ACC CÓ TÀI SẢN',
-        'ten': 'GTA 5 VN - SV1 LV3X',
-        'gia': '150.000 VNĐ',
-        'mo_ta': '✅ Cấp bậc: SV1 - LV3X\n✅ Có Koe\n✅ Đồ như hình',
-        'hinh_anh': 'https://files.catbox.moe/r8mzcl.jpg',
-        'hinh_anh2': 'https://files.catbox.moe/v6a06s.jpg',
-        'hinh_anh3': 'https://files.catbox.moe/2czchr.jpg',
-        'hinh_anh4': 'https://files.catbox.moe/dktnyo.jpg',
-        'hinh_anh5': 'https://files.catbox.moe/lv33gf.jpg',
-        'trang_thai': 'Còn hàng'
+        'ten': 'SV1 - LV3X | Có Koe | Như Hình',
+        'gia': 280000,
+        'mo_ta': '✅ Có xe Koe\n✅ Cấp 3x\n✅ Hình ảnh thực tế\n✅ An toàn sử dụng',
+        'anh_chinh': 'https://files.catbox.moe/r8mzcl.jpg',
+        'anhs': [
+            'https://files.catbox.moe/r8mzcl.jpg',
+            'https://files.catbox.moe/v6a06s.jpg',
+            'https://files.catbox.moe/2czchr.jpg',
+            'https://files.catbox.moe/dktnyo.jpg',
+            'https://files.catbox.moe/lv33gf.jpg'
+        ]
     },
-    # === ACC 3 ===
     {
         'id': 3,
-        'nhom': 'ACC CÓ TÀI SẢN',
-        'ten': 'GTA 5 VN - SV1 LV4X',
-        'gia': '350.000 VNĐ',
-        'mo_ta': '✅ Cấp bậc: SV1 - LV4X\n✅ Có Poscher\n✅ Còn 350.000$ trong game\n✅ Tên tiếng Anh\n✅ Đồ như hình',
-        'hinh_anh': 'https://files.catbox.moe/1ngsh8.jpg',
-        'hinh_anh2': 'https://files.catbox.moe/la19jx.jpg',
-        'hinh_anh3': 'https://files.catbox.moe/s9qdma.jpg',
-        'hinh_anh4': 'https://files.catbox.moe/jb5fsb.jpg',
-        'hinh_anh5': 'https://files.catbox.moe/tm52le.jpg',
-        'hinh_anh6': 'https://files.catbox.moe/nf4zno.jpg',
-        'trang_thai': 'Còn hàng'
+        'ten': 'SV1 - LV4X | Có Poscher | Còn 350k$ | Tên Anh',
+        'gia': 450000,
+        'mo_ta': '✅ Xe Poscher\n✅ Tiền trong game: 350.000$\n✅ Tên tiếng Anh\n✅ Đồ đạc đầy đủ\n✅ An toàn lâu dài',
+        'anh_chinh': 'https://files.catbox.moe/1ngsh8.jpg',
+        'anhs': [
+            'https://files.catbox.moe/1ngsh8.jpg',
+            'https://files.catbox.moe/la19jx.jpg',
+            'https://files.catbox.moe/s9qdma.jpg',
+            'https://files.catbox.moe/jb5fsb.jpg',
+            'https://files.catbox.moe/tm52le.jpg',
+            'https://files.catbox.moe/nf4zno.jpg'
+        ]
     },
-    # === ACC 4 ===
     {
         'id': 4,
-        'nhom': 'ACC CÓ TÀI SẢN',
-        'ten': 'GTA 5 VN - SV1 LV4X',
-        'gia': '400.000 VNĐ',
-        'mo_ta': '✅ Cấp bậc: SV1 - LV4X\n✅ Có xăm mặt\n✅ Có đồ như hình\n✅ Có Koe\n✅ Có ba lô Bombox\n✅ Tên tiếng Anh',
-        'hinh_anh': 'https://files.catbox.moe/h8cyyi.jpg',
-        'hinh_anh2': 'https://files.catbox.moe/57hy3a.jpg',
-        'hinh_anh3': 'https://files.catbox.moe/3u1fxs.jpg',
-        'hinh_anh4': 'https://files.catbox.moe/pzly1a.jpg',
-        'trang_thai': 'Còn hàng'
+        'ten': 'SV1 - LV4X | Xăm Mặt | Đồ Đầy Đủ | Balo Bombox',
+        'gia': 500000,
+        'mo_ta': '✅ Xăm mặt như hình\n✅ Đồ đạc đầy đủ\n✅ Có Koe + Balo Bombox\n✅ Tên tiếng Anh\n✅ Hình ảnh thực tế',
+        'anh_chinh': 'https://files.catbox.moe/h8cyyi.jpg',
+        'anhs': [
+            'https://files.catbox.moe/h8cyyi.jpg',
+            'https://files.catbox.moe/57hy3a.jpg',
+            'https://files.catbox.moe/3u1fxs.jpg',
+            'https://files.catbox.moe/pzly1a.jpg'
+        ]
     },
-    # === ACC 5 ===
     {
         'id': 5,
-        'nhom': 'ACC CÓ TÀI SẢN',
-        'ten': 'GTA 5 VN - SV1 LV5X',
-        'gia': 'Điền giá tiền VNĐ',
-        'mo_ta': '✅ Cấp bậc: SV1 - LV5X\n✅ Có xe Vespa\n✅ Có xe Civic\n✅ Còn 50.000$ trong game\n✅ Đồ như hình',
-        'hinh_anh': 'https://files.catbox.moe/dbbm3y.jpg',
-        'hinh_anh2': 'https://files.catbox.moe/roila0.jpg',
-        'hinh_anh3': 'https://files.catbox.moe/tvm750.jpg',
-        'hinh_anh4': 'https://files.catbox.moe/k3nxke.jpg',
-        'hinh_anh5': 'https://files.catbox.moe/c2vdvn.jpg',
-        'hinh_anh6': 'https://files.catbox.moe/s0emog.jpg',
-        'trang_thai': 'Còn hàng'
+        'ten': 'SV1 - LV5X | Có Vespa + Civic | Còn 50k$',
+        'gia': 650000,
+        'mo_ta': '✅ Xe Vespa\n✅ Xe Civic\n✅ Tiền trong game: 50.000$\n✅ Cấp 5x cao\n✅ Hình ảnh thực tế',
+        'anh_chinh': 'https://files.catbox.moe/dbbm3y.jpg',
+        'anhs': [
+            'https://files.catbox.moe/dbbm3y.jpg',
+            'https://files.catbox.moe/roila0.jpg',
+            'https://files.catbox.moe/tvm750.jpg',
+            'https://files.catbox.moe/k3nxke.jpg',
+            'https://files.catbox.moe/c2vdvn.jpg',
+            'https://files.catbox.moe/s0emog.jpg'
+        ]
     }
 ]
 
-def ma_hoa_mat_khau(matkhau):
-    return hashlib.md5(matkhau.encode()).hexdigest()
+# ========== HỆ THỐNG ĐĂNG NHẬP ==========
+users = {}
 
-@app.route('/dang-ky', methods=['GET', 'POST'])
-def dang_ky():
-    if request.method == 'POST':
-        ten_dang_nhap = request.form.get('tendangnhap', '').strip()
-        mat_khau = request.form.get('matkhau', '')
-        xac_nhan_mk = request.form.get('xacnhan_mk', '')
-        
-        if not ten_dang_nhap or not mat_khau:
-            thong_bao = 'Vui lòng điền đầy đủ thông tin!'
-            kieu = 'warning'
-        elif ten_dang_nhap in users:
-            thong_bao = 'Tên đăng nhập đã tồn tại!'
-            kieu = 'danger'
-        elif mat_khau != xac_nhan_mk:
-            thong_bao = 'Mật khẩu xác nhận không khớp!'
-            kieu = 'danger'
-        elif len(mat_khau) < 6:
-            thong_bao = 'Mật khẩu ít nhất 6 ký tự!'
-            kieu = 'warning'
-        else:
-            users[ten_dang_nhap] = ma_hoa_mat_khau(mat_khau)
-            thong_bao = 'Đăng ký thành công! Vui lòng đăng nhập.'
-            kieu = 'success'
-            return render_template_string(dang_ky_html, tb=thong_bao, kieu=kieu)
-    
-    return render_template_string(dang_ky_html)
-
-@app.route('/dang-nhap', methods=['GET', 'POST'])
-def dang_nhap():
-    if request.method == 'POST':
-        ten_dang_nhap = request.form.get('tendangnhap', '').strip()
-        mat_khau = request.form.get('matkhau', '')
-        
-        if ten_dang_nhap in users and users[ten_dang_nhap] == ma_hoa_mat_khau(mat_khau):
-            session['nguoi_dung'] = ten_dang_nhap
-            return redirect(url_for('home'))
-        else:
-            thong_bao = 'Tên đăng nhập hoặc mật khẩu sai!'
-            kieu = 'danger'
-            return render_template_string(dang_nhap_html, tb=thong_bao, kieu=kieu)
-    
-    return render_template_string(dang_nhap_html)
-
-@app.route('/dang-xuat')
-def dang_xuat():
-    session.pop('nguoi_dung', None)
-    return redirect(url_for('home'))
-
-@app.route('/')
-def home():
-    ten_nguoi_dung = session.get('nguoi_dung')
-    return render_template_string(home_html, san_pham=san_pham, ten_nguoi_dung=ten_nguoi_dung)
-
-@app.route('/chi-tiet/<int:sp_id>')
-def chi_tiet(sp_id):
-    for sp in san_pham:
-        if sp['id'] == sp_id:
-            acc = sp
-            break
-    return render_template_string(chi_tiet_html, acc=acc)
-
-# ========== GIAO DIỆN ==========
+def ma_pass(mk):
+    return hashlib.md5(mk.encode()).hexdigest()
 
 dang_ky_html = '''
 <!DOCTYPE html>
-<html lang="vi">
+<html>
 <head>
     <meta charset="UTF-8">
     <title>Đăng Ký - GTA5 VN SHOP</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        body {background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); min-height: 100vh; color: white;}
-        .card {background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px;}
-        .btn-warning {font-weight: bold;}
+        body{background: #1e293b; font-family: Arial; color: white; display: flex; justify-content: center; padding-top: 80px; margin:0;}
+        .box{background: rgba(255,255,255,0.05); padding: 30px; border-radius: 12px; width: 320px; border: 1px solid rgba(255,255,255,0.1);}
+        h2{text-align:center; margin-top:0; color: #f59e0b;}
+        input{width: 100%; box-sizing: border-box; padding: 10px; margin: 6px 0 14px; border: none; border-radius: 6px; font-size: 15px;}
+        button{background: #f59e0b; border: none; padding: 11px; width: 100%; border-radius: 6px; font-weight: bold; font-size: 16px; cursor: pointer; color: #111;}
+        .bao{padding:10px; margin-bottom:15px; border-radius:6px; text-align:center;}
+        .thanhcong{background:#16a34a;}
+        .loi{background:#dc2626;}
+        a{color:#f59e0b; text-decoration:none;}
+        p{text-align:center; margin-top:18px; font-size:14px;}
     </style>
 </head>
-<body class="d-flex align-items-center justify-content-center">
-    <div class="card p-4" style="width: 100%; max-width: 420px;">
-        <h2 class="text-center mb-4">📝 Đăng Ký Tài Khoản</h2>
-        
-        {% if tb %}
-        <div class="alert alert-{{ kieu }} py-2">{{ tb }}</div>
-        {% endif %}
-        
-        <form method="POST">
-            <div class="mb-3">
-                <label class="form-label">Tên đăng nhập</label>
-                <input type="text" name="tendangnhap" class="form-control" required>
-            </div>
-            <div class="mb-3">
-                <label class="form-label">Mật khẩu</label>
-                <input type="password" name="matkhau" class="form-control" required>
-            </div>
-            <div class="mb-4">
-                <label class="form-label">Xác nhận mật khẩu</label>
-                <input type="password" name="xacnhan_mk" class="form-control" required>
-            </div>
-            <button type="submit" class="btn btn-warning w-100 text-dark fw-bold">Đăng Ký</button>
-        </form>
-        <p class="text-center mt-3">
-            Đã có tài khoản? <a href="/dang-nhap" class="text-warning">Đăng nhập</a>
-        </p>
-        <p class="text-center mb-0">
-            <a href="/" class="text-white-50">← Quay lại Shop</a>
-        </p>
-    </div>
+<body>
+<div class="box">
+    <h2>Đăng Ký</h2>
+    {% if tb %}<div class="bao {{kt}}">{{tb}}</div>{% endif %}
+    <form method="POST">
+        <label>Tên đăng nhập</label>
+        <input type="text" name="user" required>
+        <label>Mật khẩu (tối thiểu 6 ký tự)</label>
+        <input type="password" name="pass" required>
+        <button>Đăng Ký</button>
+    </form>
+    <p>Đã có tài khoản? <a href="/dang-nhap">Đăng nhập</a></p>
+    <p><a href="/">← Quay lại trang chủ</a></p>
+</div>
 </body>
 </html>
 '''
 
 dang_nhap_html = '''
 <!DOCTYPE html>
-<!DOCTYPE html>
-<html lang="vi">
+<html>
 <head>
     <meta charset="UTF-8">
-    <title>🏪 GTA5 VN - Shop Bán Tài Khoản</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>Đăng Nhập - GTA5 VN SHOP</title>
     <style>
-        body {background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); min-height: 100vh; color: white;}
-        .navbar {background: rgba(0,0,0,0.3) !important; border-bottom: 2px solid #f59e0b;}
-        .card {background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; transition: transform 0.3s;}
-        .card:hover {transform: translateY(-5px); border-color: #f59e0b;}
-        .gia {color: #f59e0b; font-weight: bold; font-size: 22px;}
-        .badge-con-hang {background: #10b981;}
-        .anh-sp {height: 180px; object-fit: cover; border-radius: 8px;}
-        .nhom-tieu-de {border-bottom: 2px solid #f59e0b; padding-bottom: 10px; margin: 40px 0 20px;}
+        body{background: #1e293b; font-family: Arial; color: white; display: flex; justify-content: center; padding-top: 80px; margin:0;}
+        .box{background: rgba(255,255,255,0.05); padding: 30px; border-radius: 12px; width: 320px; border: 1px solid rgba(255,255,255,0.1);}
+        h2{text-align:center; margin-top:0; color: #f59e0b;}
+        input{width: 100%; box-sizing: border-box; padding: 10px; margin: 6px 0 14px; border: none; border-radius: 6px; font-size: 15px;}
+        button{background: #f59e0b; border: none; padding: 11px; width: 100%; border-radius: 6px; font-weight: bold; font-size: 16px; cursor: pointer; color: #111;}
+        .bao{padding:10px; margin-bottom:15px; border-radius:6px; text-align:center;}
+        .thanhcong{background:#16a34a;}
+        .loi{background:#dc2626;}
+        a{color:#f59e0b; text-decoration:none;}
+        p{text-align:center; margin-top:18px; font-size:14px;}
     </style>
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark mb-5">
-        <div class="container">
-            <a class="navbar-brand fw-bold fs-4" href="/">🏪 GTA5 VN SHOP</a>
-            <span class="text-warning d-none d-md-inline">Chuyên tài khoản GTA 5 Việt Nam</span>
-            <div class="ms-auto">
-                <a href="/nap-tien" class="btn btn-outline-warning btn-sm me-2">💰 Nạp Tiền</a>
-                {% if ten_nguoi_dung %}
-                    <span class="text-white me-2">👋 Xin chào, {{ ten_nguoi_dung }}</span>
-                    <a href="/dang-xuat" class="btn btn-outline-light btn-sm">Đăng xuất</a>
-                {% else %}
-                    <a href="/dang-nhap" class="btn btn-outline-light btn-sm me-2">Đăng nhập</a>
-                    <a href="/dang-ky" class="btn btn-warning btn-sm text-dark fw-bold">Đăng ký</a>
-                {% endif %}
-            </div>
-        </div>
-    </nav>
-
-    <div class="container">
-        <h2 class="text-center mb-5">🔥 SẢN PHẨM CỦA CHÚNG TÔI</h2>
-        
-        <h3 class="nhom-tieu-de text-warning">📂 ACC CÓ TÀI SẢN</h3>
-        <div class="row g-4">
-            {% for sp in san_pham %}
-            <div class="col-md-4 col-sm-6">
-                <div class="card p-3 h-100">
-                    {% if sp.hinh_anh %}
-                    <img src="{{ sp.hinh_anh }}" class="anh-sp w-100 mb-3" alt="{{ sp.ten }}">
-                    {% else %}
-                    <div class="bg-secondary rounded mb-3 d-flex align-items-center justify-content-center" style="height: 180px;">
-                        <span class="text-white-50">Hình ảnh GTA 5</span>
-                    </div>
-                    {% endif %}
-                    
-                    <h5 class="card-title">{{ sp.ten }}</h5>
-                    <span class="badge badge-con-hang mb-2">{{ sp.trang_thai }}</span>
-                    <p class="gia mb-3">{{ sp.gia }}</p>
-                    <a href="/chi-tiet/{{ sp.id }}" class="btn btn-warning w-100 text-dark fw-bold">Xem Chi Tiết</a>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-    </div>
+<div class="box">
+    <h2>Đăng Nhập</h2>
+    {% if tb %}<div class="bao {{kt}}">{{tb}}</div>{% endif %}
+    <form method="POST">
+        <label>Tên đăng nhập</label>
+        <input type="text" name="user" required>
+        <label>Mật khẩu</label>
+        <input type="password" name="pass" required>
+        <button>Đăng Nhập</button>
+    </form>
+    <p>Chưa có tài khoản? <a href="/dang-ky">Đăng ký</a></p>
+    <p><a href="/">← Quay lại trang chủ</a></p>
+</div>
 </body>
 </html>
 '''
 
+# ========== TRANG CHỦ - GIỮ NGUYÊN GIAO DIỆN NHƯ BẠN MUỐN ==========
 home_html = '''
 <!DOCTYPE html>
-<html lang="vi">
+<html>
 <head>
     <meta charset="UTF-8">
-    <title>🏪 GTA5 VN - Shop Bán Tài Khoản</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>GTA5 VN SHOP</title>
     <style>
-        body {background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); min-height: 100vh; color: white;}
-        .navbar {background: rgba(0,0,0,0.3) !important; border-bottom: 2px solid #f59e0b;}
-        .card {background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; transition: transform 0.3s;}
-        .card:hover {transform: translateY(-5px); border-color: #f59e0b;}
-        .gia {color: #f59e0b; font-weight: bold; font-size: 22px;}
-        .badge-con-hang {background: #10b981;}
-        .anh-sp {height: 180px; object-fit: cover; border-radius: 8px;}
+        *{margin:0; padding:0; box-sizing:border-box;}
+        body{font-family: Arial, sans-serif; background: #111; color: #fff;}
+        header{background: #222; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f97316;}
+        h1{font-size: 22px; color: #f97316;}
+        .menu a{color: #fff; text-decoration: none; margin-left: 15px; font-size: 14px;}
+        .menu a:hover{color: #f97316;}
+        .container{max-width: 1200px; margin: 0 auto; padding: 20px;}
+        h2{text-align: center; color: #f97316; margin: 20px 0; font-size: 24px;}
+        .grid{display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;}
+        .card{background: #222; border-radius: 8px; overflow: hidden; border: 1px solid #333; transition: 0.2s;}
+        .card:hover{border-color: #f97316; transform: translateY(-3px);}
+        .card img{width: 100%; height: 160px; object-fit: cover;}
+        .card-body{padding: 15px;}
+        .card h3{font-size: 14px; margin-bottom: 10px; line-height: 1.4;}
+        .price{font-size: 18px; color: #f97316; font-weight: bold; margin-bottom: 12px;}
+        .btn{display: block; background: #f97316; color: #000; text-align: center; padding: 8px; border-radius: 4px; text-decoration: none; font-size: 14px; font-weight: bold;}
+        .btn:hover{background: #ea580c;}
+        .user-info{font-size: 13px; color: #aaa;}
     </style>
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark mb-5">
-        <div class="container">
-            <a class="navbar-brand fw-bold fs-4" href="/">🏪 GTA5 VN SHOP</a>
-            <span class="text-warning d-none d-md-inline">Chuyên tài khoản GTA 5 Việt Nam</span>
-            <div class="ms-auto">
-                {% if ten_nguoi_dung %}
-                    <span class="text-white me-2">👋 Xin chào, {{ ten_nguoi_dung }}</span>
-                    <a href="/dang-xuat" class="btn btn-outline-light btn-sm">Đăng xuất</a>
-                {% else %}
-                    <a href="/dang-nhap" class="btn btn-outline-light btn-sm me-2">Đăng nhập</a>
-                    <a href="/dang-ky" class="btn btn-warning btn-sm text-dark fw-bold">Đăng ký</a>
-                {% endif %}
-            </div>
+    <header>
+        <h1>🎮 GTA5 VN SHOP</h1>
+        <div class="menu">
+            {% if ten_dang_nhap %}
+                <span class="user-info">👋 {{ten_dang_nhap}}</span>
+                <a href="/dang-xuat">Đăng Xuất</a>
+            {% else %}
+                <a href="/dang-ky">Đăng Ký</a>
+                <a href="/dang-nhap">Đăng Nhập</a>
+            {% endif %}
         </div>
-    </nav>
-
+    </header>
     <div class="container">
-      <h2 class="text-center mb-5">🔥 SẢN PHẨM CỦA CHÚNG TÔI</h2>
-        
-        <h3 class="text-center text-warning mb-4">📂 ACC CÓ TÀI SẢN</h3>
-        
-        <div class="row g-4">
-
-        <div class="row g-4">
-            {% for sp in san_pham %}
-            <div class="col-md-4 col-sm-6">
-                <div class="card p-3 h-100">
-                    {% if sp.hinh_anh %}
-                    <img src="{{ sp.hinh_anh }}" class="anh-sp w-100 mb-3" alt="{{ sp.ten }}">
-                    {% else %}
-                    <div class="bg-secondary rounded mb-3 d-flex align-items-center justify-content-center" style="height: 180px;">
-                        <span class="text-white-50">Hình ảnh GTA 5</span>
-                    </div>
-                    {% endif %}
-                    
-                    <h5 class="card-title">{{ sp.ten }}</h5>
-                    <span class="badge badge-con-hang mb-2">{{ sp.trang_thai }}</span>
-                    <p class="gia mb-3">{{ sp.gia }}</p>
-                    <a href="/chi-tiet/{{ sp.id }}" class="btn btn-warning w-100 text-dark fw-bold">Xem Chi Tiết</a>
+        <h2>🔥 ACC CÓ TÀI SẢN 🔥</h2>
+        <div class="grid">
+            {% for acc in san_pham %}
+            <div class="card">
+                <img src="{{acc.anh_chinh}}" alt="{{acc.ten}}">
+                <div class="card-body">
+                    <h3>{{acc.ten}}</h3>
+                    <div class="price">{{ "{:,.0f}".format(acc.gia) }}đ</div>
+                    <a href="/chi-tiet/{{acc.id}}" class="btn">Xem Chi Tiết</a>
                 </div>
             </div>
             {% endfor %}
@@ -326,65 +218,99 @@ home_html = '''
 </html>
 '''
 
+# ========== TRANG CHI TIẾT ==========
 chi_tiet_html = '''
 <!DOCTYPE html>
-<html lang="vi">
+<html>
 <head>
     <meta charset="UTF-8">
-    <title>{{ acc.ten }}</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>{{acc.ten}} - GTA5 VN SHOP</title>
     <style>
-        body {background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); min-height: 100vh; color: white;}
-        .anh-lon {max-width: 100%; width: 100%; border-radius: 12px; margin: 15px 0; display: block;}
-        .gia {color: #f59e0b; font-weight: bold; font-size: 32px;}
-        .btn-mua {background: #f59e0b; border: none; font-weight: bold;}
-        .btn-mua:hover {background: #d97706;}
-        .anh-container {max-width: 600px; margin: 0 auto;}
+        *{margin:0; padding:0; box-sizing:border-box;}
+        body{font-family: Arial, sans-serif; background: #111; color: #fff;}
+        .back{padding: 12px 20px; background: #222; border-bottom: 1px solid #333;}
+        .back a{color: #f97316; text-decoration: none; font-size: 14px;}
+        .container{max-width: 900px; margin: 0 auto; padding: 20px;}
+        h2{color: #f97316; margin-bottom: 10px;}
+        .price{font-size: 26px; color: #f97316; font-weight: bold; margin-bottom: 20px;}
+        .desc{background: #222; padding: 20px; border-radius: 6px; margin-bottom: 25px; line-height: 1.8; white-space: pre-line; border: 1px solid #333;}
+        h3{margin: 25px 0 15px; font-size: 16px; border-bottom: 1px solid #333; padding-bottom: 8px; color: #f97316;}
+        .imgs{display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px;}
+        .imgs img{width: 100%; height: 130px; object-fit: cover; border-radius: 4px; border: 1px solid #333;}
     </style>
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark mb-5">
-        <div class="container">
-            <a class="navbar-brand" href="/">← Quay lại Shop</a>
-        </div>
-    </nav>
-
+    <div class="back"><a href="/">← Quay lại</a></div>
     <div class="container">
-        <div class="row">
-            <div class="col-md-6">
-                <div class="anh-container">
-                    {% if acc.hinh_anh %}
-                    <img src="{{ acc.hinh_anh }}" class="anh-lon" alt="{{ acc.ten }}">
-                    {% endif %}
-                    {% if acc.hinh_anh2 %}
-                    <img src="{{ acc.hinh_anh2 }}" class="anh-lon" alt="{{ acc.ten }}">
-                    {% endif %}
-                    {% if acc.hinh_anh3 %}
-                    <img src="{{ acc.hinh_anh3 }}" class="anh-lon" alt="{{ acc.ten }}">
-                    {% endif %}
-                    {% if acc.hinh_anh4 %}
-                    <img src="{{ acc.hinh_anh4 }}" class="anh-lon" alt="{{ acc.ten }}">
-                    {% endif %}
-                    {% if acc.hinh_anh5 %}
-                    <img src="{{ acc.hinh_anh5 }}" class="anh-lon" alt="{{ acc.ten }}">
-                    {% endif %}
-                </div>
-            </div>
-            <div class="col-md-6">
-                <h2 class="mb-3">{{ acc.ten }}</h2>
-                <span class="badge bg-success mb-3">{{ acc.trang_thai }}</span>
-                <p class="gia mb-4">{{ acc.gia }}</p>
-                
-                <h5 class="mb-2">📋 Thông tin:</h5>
-                <pre style="white-space: pre-line; font-family: inherit; font-size: 16px; line-height: 1.8;">{{ acc.mo_ta }}</pre>
-                
-                <button class="btn btn-mua btn-lg w-100 mt-4">🛒 Mua Ngay</button>
-            </div>
+        <h2>{{acc.ten}}</h2>
+        <div class="price">{{ "{:,.0f}".format(acc.gia) }}đ</div>
+        <div class="desc">{{acc.mo_ta}}</div>
+        <h3>📸 Hình ảnh chi tiết</h3>
+        <div class="imgs">
+            {% for anh in acc.anhs %}
+            <img src="{{anh}}" alt="Hình ảnh">
+            {% endfor %}
         </div>
     </div>
 </body>
 </html>
 '''
+
+# ========== ROUTE ==========
+@app.route('/dang-ky', methods=['GET','POST'])
+def dang_ky():
+    tb, kt = '', ''
+    if request.method == 'POST':
+        u = request.form.get('user','').strip()
+        p = request.form.get('pass','')
+        if not u or not p:
+            tb, kt = 'Vui lòng điền đầy đủ thông tin!', 'loi'
+        elif u in users:
+            tb, kt = 'Tên đăng nhập đã tồn tại!', 'loi'
+        elif len(p) < 6:
+            tb, kt = 'Mật khẩu phải có ít nhất 6 ký tự!', 'loi'
+        else:
+            users[u] = ma_pass(p)
+            return redirect(url_for('dang_nhap', t='ok'))
+    return render_template_string(dang_ky_html, tb=tb, kt=kt)
+
+@app.route('/dang-nhap', methods=['GET','POST'])
+def dang_nhap():
+    tb, kt = '', ''
+    if request.args.get('t') == 'ok':
+        tb = 'Đăng ký thành công! Vui lòng đăng nhập.'
+        kt = 'thanhcong'
+    if request.method == 'POST':
+        u = request.form.get('user','').strip()
+        p = request.form.get('pass','')
+        if u in users and users[u] == ma_pass(p):
+            session['user'] = u
+            return redirect(url_for('trang_chu'))
+        else:
+            tb = 'Tên đăng nhập hoặc mật khẩu sai!'
+            kt = 'loi'
+    return render_template_string(dang_nhap_html, tb=tb, kt=kt)
+
+@app.route('/dang-xuat')
+def dang_xuat():
+    session.pop('user', None)
+    return redirect(url_for('trang_chu'))
+
+@app.route('/')
+def trang_chu():
+    ten = session.get('user')
+    return render_template_string(home_html, san_pham=san_pham, ten_dang_nhap=ten)
+
+@app.route('/chi-tiet/<int:sp_id>')
+def chi_tiet(sp_id):
+    acc = None
+    for sp in san_pham:
+        if sp['id'] == sp_id:
+            acc = sp
+            break
+    if not acc:
+        return 'Không tìm thấy tài khoản!'
+    return render_template_string(chi_tiet_html, acc=acc)
 
 if __name__ == '__main__':
     app.run(debug=True)
